@@ -48,7 +48,7 @@ contract VaultFeeTest is Test {
 
         // Impersonate the owner inside the local fork
         vm.startPrank(owner);
-        
+
         // Execute state change locally
         try vault.setPerformanceFee(newFee) {
             console.log("Fee successfully updated by owner!");
