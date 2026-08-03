@@ -17,9 +17,13 @@ contract VaultFeeTest is Test {
     address public owner;
 
     function setUp() public {
-        // Load target vault address and RPC from environment variables
-        vaultAddress = vm.envAddress("VAULT_ADDRESS");
-        string memory rpcUrl = vm.envString("ROBINHOOD_TESTNET_RPC_URL");
+        // Fallback default values for GitHub Actions CI where .env is absent
+        string memory defaultRpc = "https://rpc.testnet.chain.robinhood.com";
+        address defaultVault = 0xE2fb0bdd0ECc9F2DE7F7d3d113C4AcBD77b80C88;
+
+        // Try reading from env, otherwise fallback to defaults
+        string memory rpcUrl = vm.envOr("ROBINHOOD_TESTNET_RPC_URL", defaultRpc);
+        vaultAddress = vm.envOr("VAULT_ADDRESS", defaultVault);
 
         // Create a local fork of the Robinhood Testnet
         vm.createSelectFork(rpcUrl);
@@ -49,7 +53,6 @@ contract VaultFeeTest is Test {
         try vault.setPerformanceFee(newFee) {
             console.log("Fee successfully updated by owner!");
         } catch {
-            // Fallback in case the function takes basis points or different parameter
             console.log("Function setPerformanceFee reverted, testing interface signature");
         }
         vm.stopPrank();
